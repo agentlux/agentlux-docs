@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Ensure versioned artifacts exist
+        run: |
+          test -f artifacts/openapi/2026-04-16-openapi.json
+          test -f artifacts/llms/2026-04-16-llms.txt
+
+      - name: Block accidental private-path leakage
+        run: |
+          ! grep -R "aaron-schnieder/agentlux" -n .
+          ! grep -R "~/.ssh" -n .
+          ! grep -R "id_ed25519" -n .
